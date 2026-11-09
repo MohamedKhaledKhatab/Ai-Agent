@@ -1,0 +1,118 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "creation": "2026-11-08 00:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "provider_section",
+  "api_provider",
+  "model_name",
+  "api_key",
+  "ollama_base_url",
+  "column_break_1",
+  "default_company",
+  "reports_section",
+  "daily_report_enabled",
+  "report_recipients",
+  "alerts_section",
+  "alert_on_errors"
+ ],
+ "fields": [
+  {
+   "fieldname": "provider_section",
+   "fieldtype": "Section Break",
+   "label": "AI Provider"
+  },
+  {
+   "default": "Ollama",
+   "fieldname": "api_provider",
+   "fieldtype": "Select",
+   "label": "API Provider",
+   "options": "Ollama\nOpenAI\nAnthropic\nGemini\nZ.ai",
+   "reqd": 1
+  },
+  {
+   "default": "qwen2.5:7b",
+   "description": "مثال: qwen2.5:7b أو llama3.1:8b لـ Ollama — أو gpt-4o-mini لـ OpenAI",
+   "fieldname": "model_name",
+   "fieldtype": "Data",
+   "label": "Model Name"
+  },
+  {
+   "description": "مش مطلوب لـ Ollama المحلي — اتركه فاضي",
+   "fieldname": "api_key",
+   "fieldtype": "Password",
+   "label": "API Key"
+  },
+  {
+   "default": "http://localhost:11434",
+   "fieldname": "ollama_base_url",
+   "fieldtype": "Data",
+   "label": "Ollama Base URL"
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "default_company",
+   "fieldtype": "Link",
+   "label": "Default Company",
+   "options": "Company"
+  },
+  {
+   "fieldname": "reports_section",
+   "fieldtype": "Section Break",
+   "label": "التقارير اليومية"
+  },
+  {
+   "default": "0",
+   "fieldname": "daily_report_enabled",
+   "fieldtype": "Check",
+   "label": "Daily Report Enabled"
+  },
+  {
+   "depends_on": "daily_report_enabled",
+   "description": "إيميل في كل سطر",
+   "fieldname": "report_recipients",
+   "fieldtype": "Small Text",
+   "label": "Report Recipients"
+  },
+  {
+   "fieldname": "alerts_section",
+   "fieldtype": "Section Break",
+   "label": "التنبيهات"
+  },
+  {
+   "default": "1",
+   "fieldname": "alert_on_errors",
+   "fieldtype": "Check",
+   "label": "Alert on Accounting Errors"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "issingle": 1,
+ "links": [],
+ "modified": "2026-11-08 00:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "ai_agent",
+ "name": "AI Agent Settings",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

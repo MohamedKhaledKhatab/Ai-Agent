@@ -7,7 +7,7 @@ def daily_tasks():
     try:
         settings = frappe.get_single("AI Agent Settings")
         if settings.daily_report_enabled and settings.report_recipients:
-            from ai_agent.ai_agent.agent_engine import AIAgentEngine
+            from ai_agent.agent_engine import AIAgentEngine
             engine = AIAgentEngine()
             report = engine.generate_daily_report()
             
@@ -26,7 +26,7 @@ def check_accounting_health():
     try:
         settings = frappe.get_single("AI Agent Settings")
         if settings.alert_on_errors:
-            from ai_agent.ai_agent.agent_engine import AIAgentEngine
+            from ai_agent.agent_engine import AIAgentEngine
             engine = AIAgentEngine()
             errors = engine.check_accounting_errors()
             

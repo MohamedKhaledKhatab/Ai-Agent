@@ -6,6 +6,11 @@ from ai_agent.agent_engine import AIAgentEngine
 
 @frappe.whitelist()
 def chat(message, session_id=None):
+    # ── وكيل البيانات: أسئلة عامة عن أرقام وقوائم النظام ──
+    from ai_agent.agent_loop import try_agent_answer
+    _agent_reply = try_agent_answer(message)
+    if _agent_reply is not None:
+        return {"reply": _agent_reply, "type": "text"}
     """نقطة الدخول الرئيسية للشات بوت"""
     
     engine = AIAgentEngine()

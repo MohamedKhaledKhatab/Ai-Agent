@@ -22,10 +22,10 @@ doc_events = {}
 # Scheduler Events
 scheduler_events = {
     "daily": [
-        "ai_agent.ai_agent.tasks.daily_tasks"
+        "ai_agent.tasks.daily_tasks"
     ],
     "hourly": [
-        "ai_agent.ai_agent.tasks.check_accounting_health"
+        "ai_agent.tasks.check_accounting_health"
     ]
 }
 
