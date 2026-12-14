@@ -8,7 +8,11 @@ class AIAgentEngine:
     def __init__(self):
         try:
             self.settings = frappe.get_single("AI Agent Settings")
-            self.api_key = self.settings.get("api_key") or ""
+            self.api_key = ""
+            try:
+                self.api_key = self.settings.get_password("api_key") or ""
+            except Exception:
+                self.api_key = self.settings.get("api_key") or ""
             self.provider = self.settings.get("api_provider") or ""
             self.model = self.settings.get("model_name") or ""
             self.company = self.settings.get("default_company") or ""
@@ -37,6 +41,8 @@ class AIAgentEngine:
         if not self.api_key or "placeholder" in self.api_key.lower():
             return "⚠️ API Key غير مضبوط. راجع AI Agent Settings وضع مفتاح API صحيح."
 
+        if self.provider == "OpenAI-Compatible":
+            return self._call_openai_compatible(system_prompt, user_message)
         if self.provider == "Z.ai":
             return self._call_zai(system_prompt, user_message)
         elif self.provider == "Gemini":
@@ -111,6 +117,43 @@ class AIAgentEngine:
         except Exception as e:
             frappe.log_error(f"AI Agent Ollama Error: {str(e)}")
             return f"❌ خطأ في الاتصال بـ Ollama: {str(e)}"
+
+    def _call_openai_compatible(self, system_prompt, user_message):
+        """مزود عام متوافق مع OpenAI — Groq / OpenRouter / Cerebras / غيرهم"""
+        base = (self.settings.get("custom_base_url") or "").rstrip("/")
+        if not base:
+            return "⚠️ حدد Base URL في AI Agent Settings للمزود OpenAI-Compatible."
+        try:
+            response = requests.post(
+                f"{base}/chat/completions",
+                json={
+                    "model": self.model,
+                    "messages": [
+                        {"role": "system", "content": system_prompt},
+                        {"role": "user", "content": user_message},
+                    ],
+                    "temperature": 0.1,
+                },
+                headers={"Content-Type": "application/json",
+                         "Authorization": f"Bearer {self.api_key}"},
+                timeout=120,
+            )
+            result = response.json()
+            if "error" in result:
+                err = result["error"]
+                msg = err.get("message") if isinstance(err, dict) else str(err)
+                return f"❌ خطأ من المزود: {msg}"
+            choices = result.get("choices") or []
+            if choices:
+                content = (choices[0].get("message") or {}).get("content", "")
+                if content:
+                    return content
+            return f"❌ رد غير متوقع: {str(result)[:200]}"
+        except requests.exceptions.ConnectionError:
+            return f"❌ مش قادر أوصل لـ {base}"
+        except Exception as e:
+            frappe.log_error(f"AI Agent Compatible Provider Error: {str(e)}")
+            return f"❌ خطأ في الاتصال: {str(e)}"
 
     def _call_zai(self, system_prompt, user_message):
         """التواصل مع Z.ai (Zhipu AI) - متوافق مع OpenAI API"""

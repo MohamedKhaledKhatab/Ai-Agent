@@ -6,11 +6,21 @@ from ai_agent.agent_engine import AIAgentEngine
 
 @frappe.whitelist()
 def chat(message, session_id=None):
-    # ── وكيل البيانات: أسئلة عامة عن أرقام وقوائم النظام ──
-    from ai_agent.agent_loop import try_agent_answer
-    _agent_reply = try_agent_answer(message)
-    if _agent_reply is not None:
-        return {"reply": _agent_reply, "type": "text"}
+    # ── حلقة الوكيل الحقيقي (Tool Calling) — الأساس لأي سؤال حر ──
+    _quick = ["فحص", "بقز", "باجز", "ضريبة", "زاتكا", "شامل"]
+    if not any(w in (message or "") for w in _quick):
+        try:
+            from ai_agent.agent_core import run_agent
+            _core = run_agent(message)
+            if _core:
+                return {"reply": _core, "type": "text"}
+        except Exception:
+            pass
+        # fallback: وكيل البيانات القاعدي لو الوكيل الحقيقي فشل
+        from ai_agent.agent_loop import try_agent_answer
+        _agent_reply = try_agent_answer(message)
+        if _agent_reply is not None:
+            return {"reply": _agent_reply, "type": "text"}
     """نقطة الدخول الرئيسية للشات بوت"""
     
     engine = AIAgentEngine()
